@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewport 單位 Demo：100vh（對照版）</title>
+    <style>
+        /* ========== 重置與基礎 ========== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+        /* ========== Hero Section：純 100vh ==========
+         * 在手機上：100vh = 網址列縮小時的最大高度，
+         * 網址列顯示時底部可能被擋住，或出現多餘捲軸
+         */
+        .hero {
+            min-height: 100vh;
+
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #2d1b1b 0%, #4a2626 50%, #3d1f1f 100%);
+            color: #eee;
+            text-align: center;
+        }
+        .hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 5vw, 2.5rem); }
+        .hero p { margin: 0 0 1.5rem; opacity: 0.9; font-size: clamp(0.9rem, 2.5vw, 1.1rem); }
+        .hero .cta {
+            display: inline-flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .hero .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .hero .btn-primary {
+            background: #c73e54;
+            color: white;
+        }
+        .hero .btn-secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .hero .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+        /* ========== 說明區塊 ========== */
+        .intro {
+            padding: 2rem 1.5rem;
+            max-width: 56ch;
+            margin: 0 auto;
+        }
+        .intro h2 { margin-top: 0; color: #1a1a2e; }
+        .intro table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .intro th, .intro td { padding: 0.5rem 0.75rem; text-align: left; border: 1px solid #ddd; }
+        .intro th { background: #f5f5f5; }
+        .intro code { background: #f0f0f0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+
+        /* ========== 觸發 Modal 的按鈕區 ========== */
+        .demo-actions {
+            padding: 2rem 1.5rem;
+            background: #f8f9fa;
+            text-align: center;
+        }
+        .demo-actions .btn-open-modal {
+            padding: 0.75rem 1.5rem;
+            background: #3d1f1f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .demo-actions .btn-open-modal:hover { background: #4a2626; }
+
+        /* ========== 全螢幕 Modal：純 100vh ==========
+         * 網址列顯示時會留白或超出，不會隨之動態調整
+         */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s, visibility 0.25s;
+            z-index: 1000;
+        }
+        .modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            height: 100vh;
+            width: 100%;
+            max-width: 100%;
+            background: #2d1b1b;
+            color: #eee;
+            overflow: auto;
+            border-radius: 0;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.1);
+            z-index: 1001;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .modal h2 { margin: 0 0 1rem; }
+        .modal p { margin: 0 0 1.5rem; opacity: 0.9; }
+        .modal .btn-close {
+            padding: 0.75rem 1.5rem;
+            background: #c73e54;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .modal .btn-close:hover { background: #a83548; }
+        .modal .hint {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero：100vh -->
+    <section class="hero" aria-label="主視覺區塊">
+        <div>
+            <h1>100vh Hero Section（對照版）</h1>
+            <p>在手機上：網址列顯示時，底部按鈕可能被擋住或出現多餘捲軸。</p>
+            <div class="cta">
+                <button type="button" class="btn btn-primary">主要按鈕</button>
+                <button type="button" class="btn btn-secondary">次要按鈕</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 說明 -->
+    <section class="intro">
+        <h2>此頁為 100vh 對照版</h2>
+        <p>此頁的 Hero 與 Modal 皆使用 <code>100vh</code>。在行動裝置上與 <code>index.html</code>（svh/dvh 版）對比，可觀察：</p>
+        <ul>
+            <li>Hero 底部按鈕是否被網址列遮住</li>
+            <li>是否出現預期外的捲軸</li>
+            <li>Modal 高度是否隨網址列變化</li>
+        </ul>
+        <p><a href="index.html">→ 切換到 svh / dvh 版</a></p>
+    </section>
+
+    <section class="demo-actions">
+        <button type="button" class="btn-open-modal" aria-controls="fullscreen-modal">開啟全螢幕 Modal（100vh）</button>
+    </section>
+
+    <!-- Modal：100vh -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+        <div class="modal" id="fullscreen-modal">
+            <h2 id="modal-title">100vh 全螢幕 Modal（對照版）</h2>
+            <p>此區塊使用 <code>height: 100vh</code>，在手機上網址列顯示時可能留白或超出，不會即時跟隨可視區域。</p>
+            <button type="button" class="btn-close" aria-label="關閉">關閉</button>
+            <p class="hint">與 index.html 的 100dvh Modal 對比，可感受高度行為差異。</p>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('modal-overlay');
+        const openBtn = document.querySelector('.btn-open-modal');
+        const closeBtn = document.querySelector('.modal .btn-close');
+
+        function openModal() {
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+        overlay?.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay?.classList.contains('is-open')) closeModal();
+        });
+    </script>
+</body>
+</html>

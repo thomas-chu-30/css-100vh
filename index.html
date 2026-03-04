@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewport 單位 Demo：svh / dvh / vh</title>
+    <style>
+        /* ========== 重置與基礎 ========== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+        /* ========== 方案 A：Hero Section（最穩定）==========
+         * 使用 svh + vh fallback，底部按鈕不會被網址列擋住，也不會跳動
+         */
+        .hero {
+            /* 舊瀏覽器 fallback */
+            min-height: 100vh;
+            /* 現代行動瀏覽器：最小可視高度，內容不被網址列遮擋 */
+            min-height: 100svh;
+
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #eee;
+            text-align: center;
+        }
+        .hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 5vw, 2.5rem); }
+        .hero p { margin: 0 0 1.5rem; opacity: 0.9; font-size: clamp(0.9rem, 2.5vw, 1.1rem); }
+        .hero .cta {
+            display: inline-flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .hero .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .hero .btn-primary {
+            background: #e94560;
+            color: white;
+        }
+        .hero .btn-secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .hero .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+        /* ========== 說明區塊 ========== */
+        .intro {
+            padding: 2rem 1.5rem;
+            max-width: 56ch;
+            margin: 0 auto;
+        }
+        .intro h2 { margin-top: 0; color: #1a1a2e; }
+        .intro table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .intro th, .intro td { padding: 0.5rem 0.75rem; text-align: left; border: 1px solid #ddd; }
+        .intro th { background: #f5f5f5; }
+        .intro code { background: #f0f0f0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+
+        /* ========== 觸發 Modal 的按鈕區 ========== */
+        .demo-actions {
+            padding: 2rem 1.5rem;
+            background: #f8f9fa;
+            text-align: center;
+        }
+        .demo-actions .btn-open-modal {
+            padding: 0.75rem 1.5rem;
+            background: #0f3460;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .demo-actions .btn-open-modal:hover { background: #16213e; }
+
+        /* ========== 方案 B：全螢幕 Modal（動態填滿）==========
+         * 使用 dvh，隨網址列伸縮即時改變高度，精確填滿可視區域
+         */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s, visibility 0.25s;
+            z-index: 1000;
+        }
+        .modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            /* 隨網址列伸縮動態調整高度，精確填滿 */
+            height: 100dvh;
+            width: 100%;
+            max-width: 100%;
+            background: #1a1a2e;
+            color: #eee;
+            overflow: auto;
+            border-radius: 0;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.1);
+            z-index: 1001;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .modal h2 { margin: 0 0 1rem; }
+        .modal p { margin: 0 0 1.5rem; opacity: 0.9; }
+        .modal .btn-close {
+            padding: 0.75rem 1.5rem;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .modal .btn-close:hover { background: #c73e54; }
+        .modal .hint {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- 方案 A：Hero（100svh）-->
+    <section class="hero" aria-label="主視覺區塊">
+        <div>
+            <h1>100svh Hero Section</h1>
+            <p>在手機上捲動時，這個區塊高度穩定，底部按鈕不會被網址列擋住。</p>
+            <div class="cta">
+                <button type="button" class="btn btn-primary">主要按鈕</button>
+                <button type="button" class="btn btn-secondary">次要按鈕</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 說明 -->
+    <section class="intro">
+        <h2>為什麼不用 100vh？</h2>
+        <p>行動瀏覽器的網址列會隨捲動伸縮，<code>100vh</code> 常等於「網址列縮小時的最大高度」，導致內容被遮住或畫面跳動。</p>
+        <p><a href="index-100vh.html">→ 對照：100vh 版（看差異）</a></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>單位</th>
+                    <th>說明</th>
+                    <th>情境</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><code>svh</code></td><td>最小可視高度（網址列存在時）</td><td>Hero、Landing</td></tr>
+                <tr><td><code>dvh</code></td><td>動態可視高度（即時變化）</td><td>Modal、全螢幕 App</td></tr>
+                <tr><td><code>lvh</code></td><td>最大可視高度（網址列隱藏）</td><td>特殊背景等</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="demo-actions">
+        <button type="button" class="btn-open-modal" aria-controls="fullscreen-modal">開啟全螢幕 Modal（100dvh）</button>
+    </section>
+
+    <!-- 方案 B：全螢幕 Modal（100dvh）-->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+        <div class="modal" id="fullscreen-modal">
+            <h2 id="modal-title">100dvh 全螢幕 Modal</h2>
+            <p>此區塊使用 <code>height: 100dvh</code>，會隨網址列顯示/隱藏即時調整高度，適合聊天室、Dashboard、彈窗。</p>
+            <button type="button" class="btn-close" aria-label="關閉">關閉</button>
+            <p class="hint">在手機上縮放網址列時，可觀察此 Modal 高度會跟著變化。</p>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('modal-overlay');
+        const openBtn = document.querySelector('.btn-open-modal');
+        const closeBtn = document.querySelector('.modal .btn-close');
+
+        function openModal() {
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+        overlay?.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay?.classList.contains('is-open')) closeModal();
+        });
+    </script>
+</body>
+</html>
